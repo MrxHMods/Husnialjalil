@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="ModHub Admin Panel - Full Feature Management">
+    <title>ModHub Admin | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --font: 'Inter', system-ui, sans-serif;
+            --bg-dark: #0a0c12;
+            --bg-card: #12141c;
+            --bg-elevated: #1a1d2a;
+            --border: #252a3a;
+            --text-primary: #f1f3f9;
+            --text-secondary: #9aa3bf;
+            --text-muted: #5f6a8a;
+            --accent: #7c3aed;
+            --accent-glow: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gradient: linear-gradient(135deg, #7c3aed, #4f46e5);
+            --shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 20px 35px rgba(0, 0, 0, 0.4);
+            --transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Background effect */
+        .bg-effect {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.25;
+            animation: float 25s infinite ease-in-out;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #7c3aed; top: -150px; left: -150px; }
+        .blob-2 { width: 450px; height: 450px; background: #4f46e5; bottom: -100px; right: -100px; animation-delay: -8s; }
+        .blob-3 { width: 350px; height: 350px; background: #06b6d4; top: 40%; left: 70%; animation-delay: -16s; opacity: 0.15; }
+        @keyframes float {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.08); }
+            66% { transform: translate(-20px, 30px) scale(0.95); }
+        }
+
+        /* Layout */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 28px 40px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 6px 14px rgba(124, 58, 237, 0.3);
+        }
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e0e7ff, #c4b5fd);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .logo p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .stats-badge {
+            display: flex;
+            gap: 24px;
+            background: var(--bg-card);
+            padding: 10px 24px;
+            border-radius: 60px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(8px);
+        }
+        .stats-badge div {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .stats-badge .number {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .stats-badge .label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+            background: var(--bg-card);
+            padding: 6px;
+            border-radius: 60px;
+            width: fit-content;
+            border: 1px solid var(--border);
+        }
+        .tab {
+            padding: 10px 28px;
+            border-radius: 40px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 18px 20px;
+            transition: var(--transition);
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+            box-shadow: var(--shadow);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .card-header i {
+            font-size: 28px;
+            color: var(--accent);
+            opacity: 0.8;
+        }
+        .card-value {
+            font-size: 34px;
+            font-weight: 800;
+        }
+        .card-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Charts */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            margin-bottom: 32px;
+        }
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 18px;
+        }
+        .chart-card h4 {
+            font-size: 14px;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        canvas {
+            max-height: 200px;
+            width: 100%;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            background: var(--bg-card);
+            padding: 12px 24px;
+            border-radius: 60px;
+            border: 1px solid var(--border);
+        }
+        .search-box {
+            position: relative;
+            flex: 2;
+            min-width: 240px;
+        }
+        .search-box i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        }
+        .btn-primary {
+            background: var(--gradient);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(124, 58, 237, 0.4);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 40px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-outline:hover {
+            background: var(--bg-elevated);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Table */
+        .table-wrapper {
+            background: var(--bg-card);
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .table-header {
+            display: grid;
+            grid-template-columns: 50px 2fr 1fr 0.9fr 0.9fr 1fr 100px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 14px 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+        .app-row {
+            display: grid;
+            grid-template-columns: 50px 2fr 1fr 0.9fr 0.9fr 1fr 100px;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+        .app-row:hover {
+            background: rgba(124, 58, 237, 0.08);
+        }
+        .app-icon {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 14px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+        }
+        .app-title {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .badge {
+            font-size: 10px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: rgba(124, 58, 237, 0.2);
+            color: #c4b5fd;
+            display: inline-block;
+        }
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+        .action-icons {
+            display: flex;
+            gap: 12px;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.15s;
+        }
+        .icon-btn.edit:hover { color: var(--accent); transform: scale(1.1); }
+        .icon-btn.delete:hover { color: var(--danger); transform: scale(1.1); }
+
+        /* Mobile cards */
+        .mobile-list {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .mobile-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 16px;
+            border: 1px solid var(--border);
+        }
+        @media (max-width: 800px) {
+            .table-header, .app-row { display: none; }
+            .mobile-list { display: flex; }
+            .container { padding: 16px; }
+            .tabs { width: 100%; justify-content: center; flex-wrap: wrap; }
+        }
+
+        /* Config panel */
+        .config-panel {
+            background: var(--bg-card);
+            border-radius: 32px;
+            padding: 28px;
+            border: 1px solid var(--border);
+        }
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+        .config-field label {
+            font-size: 12px;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+        .config-field input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--text-primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            max-width: 560px;
+            width: 90%;
+            padding: 28px 32px;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            font-size: 12px;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        .checkbox-group {
+            display: flex;
+            gap: 24px;
+            margin: 16px 0;
+        }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-elevated);
+            backdrop-filter: blur(20px);
+            padding: 12px 24px;
+            border-radius: 40px;
+            border-left: 4px solid var(--accent);
+            z-index: 1100;
+            font-weight: 500;
+            animation: slideIn 0.2s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .empty {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+<div class="bg-effect"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+<div class="container">
+    <div class="header">
+        <div class="logo"><div class="logo-icon"><i class="fas fa-crown"></i></div><div><h1>ModHub Admin</h1><p>Full Feature Management</p></div></div>
+        <div class="stats-badge"><div><span class="number" id="totalApps">0</span><span class="label">APK</span></div><div><span class="number" id="totalDls">0</span><span class="label">Unduhan</span></div></div>
+    </div>
+
+    <div class="tabs"><button class="tab active" data-tab="apps"><i class="fas fa-mobile-alt"></i> Aplikasi</button><button class="tab" data-tab="settings"><i class="fas fa-sliders-h"></i> Pengaturan</button><button class="tab" data-tab="analytics"><i class="fas fa-chart-line"></i> Analitik</button></div>
+
+    <!-- Tab Aplikasi -->
+    <div id="tab-apps" class="tab-pane active">
+        <div class="stats-grid"><div class="card"><div class="card-header"><i class="fas fa-shield-alt"></i></div><div class="card-value" id="verifiedCount">0</div><div class="card-label">Terverifikasi</div></div><div class="card"><div class="card-header"><i class="fas fa-fire"></i></div><div class="card-value" id="topAppName">-</div><div class="card-label">Terpopuler</div></div><div class="card"><div class="card-header"><i class="fas fa-clock"></i></div><div class="card-value" id="latestUpdate">-</div><div class="card-label">Update Terbaru</div></div></div>
+
+        <div class="toolbar"><div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Cari aplikasi..."></div><div><button id="addAppBtn" class="btn-primary"><i class="fas fa-plus"></i> Tambah APK</button><button id="refreshBtn" class="btn-outline" style="margin-left:10px;"><i class="fas fa-sync-alt"></i></button></div></div>
+
+        <div class="table-wrapper"><div class="table-header"><div>Icon</div><div>Nama</div><div>Versi</div><div>Ukuran</div><div>Unduhan</div><div>Kategori</div><div>Aksi</div></div><div id="tableBody"></div></div>
+        <div id="mobileList" class="mobile-list"></div>
+    </div>
+
+    <!-- Tab Pengaturan -->
+    <div id="tab-settings" class="tab-pane"><div class="config-panel"><h3 style="margin-bottom:24px;"><i class="fas fa-brush"></i> Konfigurasi Situs</h3><div class="config-grid"><div class="config-field"><label>Logo URL</label><input type="text" id="logoUrl" placeholder="https://..."></div><div class="config-field"><label>Favicon URL</label><input type="text" id="faviconUrl" placeholder="https://..."></div><div class="config-field"><label>Judul Situs</label><input type="text" id="siteTitle" placeholder="ModHub APK"></div><div class="config-field"><label>Subtitle</label><input type="text" id="siteSubtitle" placeholder="Koleksi Mod Terpercaya"></div><div class="config-field"><label>Warna Aksen</label><input type="text" id="accentColor" placeholder="#7c3aed"></div></div><div style="display:flex; gap:12px; justify-content:flex-end;"><button id="saveConfigBtn" class="btn-primary"><i class="fas fa-save"></i> Simpan</button><button id="resetConfigBtn" class="btn-outline">Reset</button></div></div></div>
+
+    <!-- Tab Analitik -->
+    <div id="tab-analytics" class="tab-pane"><div class="charts-row"><div class="chart-card"><h4><i class="fas fa-chart-pie"></i> Distribusi Kategori</h4><canvas id="categoryChart"></canvas></div><div class="chart-card"><h4><i class="fas fa-chart-bar"></i> Top 5 Unduhan</h4><canvas id="topChart"></canvas></div></div><div class="stats-grid"><div class="card"><div class="card-header"><i class="fas fa-weight-hanging"></i></div><div class="card-value" id="totalSize">0 MB</div><div class="card-label">Total Ukuran</div></div><div class="card"><div class="card-header"><i class="fas fa-tags"></i></div><div class="card-value" id="totalCategories">0</div><div class="card-label">Kategori Unik</div></div></div></div>
+</div>
+
+<!-- Modal Form -->
+<div id="appModal" class="modal"><div class="modal-content"><div class="modal-header"><span id="modalTitle">Tambah Aplikasi</span><button id="closeModal" style="background:none;border:none;color:var(--text-muted);font-size:26px;cursor:pointer;">&times;</button></div><form id="appForm"><input type="hidden" id="editId"><div class="input-group"><label>Judul *</label><input id="title" required></div><div class="form-row"><div class="input-group"><label>Versi</label><input id="version"></div><div class="input-group"><label>Ukuran</label><input id="size"></div></div><div class="form-row"><div class="input-group"><label>Kategori</label><select id="category"><option>Mod</option><option>Game</option><option>Tools</option><option>Premium</option></select></div><div class="input-group"><label>Unduhan</label><input id="downloads" type="number" value="0"></div></div><div class="input-group"><label>Download URL</label><input id="downloadUrl" placeholder="https://..."></div><div class="input-group"><label>Icon URL</label><input id="iconUrl" placeholder="https://..."></div><div class="input-group"><label>Fitur</label><textarea id="features" rows="2"></textarea></div><div class="checkbox-group"><label><input type="checkbox" id="verified"> Verified</label><label><input type="checkbox" id="updated"> Update Baru</label></div><div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;"><button type="button" id="cancelModal" class="btn-outline">Batal</button><button type="submit" class="btn-primary" id="submitBtn"><i class="fas fa-save"></i> Simpan</button></div></form></div></div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+    // ========== FIREBASE INIT ==========
+    const config = {
+        apiKey: "AIzaSyB1mJ0RO_11ZpBy1USwBJkto2ENVxIYC-E",
+        authDomain: "modhub-12be2.firebaseapp.com",
+        projectId: "modhub-12be2",
+        storageBucket: "modhub-12be2.firebasestorage.app",
+        messagingSenderId: "558081967032",
+        appId: "1:558081967032:web:7812fe28f3b679abadc54d"
+    };
+    const app = initializeApp(config);
+    const db = getFirestore(app);
+    
+    // ========== GLOBAL STATE ==========
+    let allApps = [];
+    let unsubscribeApps = null;
+    let categoryChart = null, topChart = null;
+
+    // ========== UTILITIES ==========
+    const showToast = (msg, isError = false) => {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}" style="margin-right:10px;"></i> ${msg}`;
+        if (isError) toast.style.borderLeftColor = "#ef4444";
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    };
+
+    const escapeHtml = (str) => {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, (m) => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    };
+
+    // ========== CRUD APPS ==========
+    const deleteApp = async (id, title) => {
+        if (!confirm(`Hapus "${title}" secara permanen?`)) return;
+        try {
+            await deleteDoc(doc(db, "apk_apps", id));
+            showToast(`✅ ${title} dihapus`);
+        } catch (e) {
+            showToast(e.message, true);
+        }
+    };
+
+    const openEditModal = (app) => {
+        document.getElementById("modalTitle").innerText = "Edit Aplikasi";
+        document.getElementById("editId").value = app.id;
+        document.getElementById("title").value = app.title || "";
+        document.getElementById("version").value = app.version || "";
+        document.getElementById("size").value = app.size || "";
+        document.getElementById("category").value = app.category || "Mod";
+        document.getElementById("downloads").value = app.downloads || 0;
+        document.getElementById("downloadUrl").value = app.downloadUrl || "";
+        document.getElementById("iconUrl").value = app.iconUrl || "";
+        document.getElementById("features").value = app.features || "";
+        document.getElementById("verified").checked = !!app.isVerified;
+        document.getElementById("updated").checked = !!app.isUpdated;
+        document.getElementById("appModal").style.display = "flex";
+    };
+
+    const resetModal = () => {
+        document.getElementById("modalTitle").innerText = "Tambah Aplikasi";
+        document.getElementById("editId").value = "";
+        document.getElementById("title").value = "";
+        document.getElementById("version").value = "";
+        document.getElementById("size").value = "";
+        document.getElementById("category").value = "Mod";
+        document.getElementById("downloads").value = "0";
+        document.getElementById("downloadUrl").value = "";
+        document.getElementById("iconUrl").value = "https://via.placeholder.com/112";
+        document.getElementById("features").value = "";
+        document.getElementById("verified").checked = false;
+        document.getElementById("updated").checked = false;
+    };
+
+    // ========== RENDER UI ==========
+    const renderApps = (filtered) => {
+        const tableBody = document.getElementById("tableBody");
+        const mobileList = document.getElementById("mobileList");
+        tableBody.innerHTML = "";
+        mobileList.innerHTML = "";
+
+        if (!filtered.length) {
+            tableBody.innerHTML = '<div class="empty">Tidak ada aplikasi</div>';
+            mobileList.innerHTML = '<div class="empty">Tidak ada data</div>';
+            return;
+        }
+
+        filtered.forEach(app => {
+            const icon = app.iconUrl || "https://via.placeholder.com/40";
+            const verifiedBadge = app.isVerified ? '<span class="badge badge-success"><i class="fas fa-check-circle"></i> Verified</span>' : '';
+            const updatedBadge = app.isUpdated ? '<span class="badge">Updated</span>' : '';
+            
+            // Desktop row
+            const row = document.createElement("div");
+            row.className = "app-row";
+            row.innerHTML = `
+                <div><img src="${icon}" class="app-icon" onerror="this.src='https://via.placeholder.com/40'"></div>
+                <div><div class="app-title">${escapeHtml(app.title)}</div><div style="margin-top:4px;">${verifiedBadge} ${updatedBadge}</div></div>
+                <div>${escapeHtml(app.version)}</div><div>${escapeHtml(app.size)}</div><div>${(app.downloads || 0).toLocaleString()}</div>
+                <div><span class="badge">${escapeHtml(app.category || 'Mod')}</span></div>
+                <div class="action-icons"><button class="icon-btn edit" data-id="${app.id}"><i class="fas fa-edit"></i></button><button class="icon-btn delete" data-id="${app.id}"><i class="fas fa-trash-alt"></i></button></div>
+            `;
+            tableBody.appendChild(row);
+            
+            // Mobile card
+            const card = document.createElement("div");
+            card.className = "mobile-card";
+            card.innerHTML = `
+                <div style="display:flex; gap:12px;"><img src="${icon}" style="width:48px;height:48px;border-radius:14px;"><div><strong>${escapeHtml(app.title)}</strong><div style="font-size:12px;color:var(--text-muted);">v${app.version} • ${app.size} ⬇️ ${(app.downloads || 0).toLocaleString()}</div><div>${verifiedBadge} ${updatedBadge}</div></div></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:12px;"><button class="icon-btn edit" data-id="${app.id}" style="background:#1a1d2a; padding:6px 14px; border-radius:30px;"><i class="fas fa-edit"></i> Edit</button><button class="icon-btn delete" data-id="${app.id}" style="background:#1a1d2a; padding:6px 14px; border-radius:30px; color:#ef4444;"><i class="fas fa-trash"></i> Hapus</button></div>
+            `;
+            mobileList.appendChild(card);
+        });
+
+        // Attach event listeners
+        document.querySelectorAll(".edit").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const id = btn.dataset.id;
+                const target = allApps.find(a => a.id === id);
+                if (target) openEditModal(target);
+            });
+        });
+        document.querySelectorAll(".delete").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const id = btn.dataset.id;
+                const target = allApps.find(a => a.id === id);
+                if (target) deleteApp(id, target.title);
+            });
+        });
+    };
+
+    // ========== STATISTICS & CHARTS ==========
+    const updateStatsAndCharts = (apps) => {
+        const total = apps.length;
+        const totalDownloads = apps.reduce((s, a) => s + (Number(a.downloads) || 0), 0);
+        const verifiedCount = apps.filter(a => a.isVerified).length;
+        document.getElementById("totalApps").innerText = total;
+        document.getElementById("totalDls").innerText = totalDownloads.toLocaleString();
+        document.getElementById("verifiedCount").innerText = verifiedCount;
+
+        if (apps.length) {
+            const sortedByDl = [...apps].sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+            const topApp = sortedByDl[0];
+            document.getElementById("topAppName").innerText = topApp?.title?.slice(0, 18) || "-";
+            
+            const sortedByDate = [...apps].sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+            document.getElementById("latestUpdate").innerText = sortedByDate[0]?.title?.slice(0, 20) || "-";
+
+            // Category chart
+            const catMap = new Map();
+            apps.forEach(a => {
+                let cat = a.category || "Mod";
+                catMap.set(cat, (catMap.get(cat) || 0) + 1);
+            });
+            if (categoryChart) categoryChart.destroy();
+            const ctx = document.getElementById("categoryChart").getContext("2d");
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: Array.from(catMap.keys()), datasets: [{ data: Array.from(catMap.values()), backgroundColor: ['#7c3aed', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444'], borderWidth: 0 }] },
+                options: { responsive: true, plugins: { legend: { labels: { color: '#9aa3bf' } } } }
+            });
+
+            // Top 5 chart
+            const top5 = sortedByDl.slice(0, 5);
+            if (topChart) topChart.destroy();
+            const barCtx = document.getElementById("topChart").getContext("2d");
+            topChart = new Chart(barCtx, {
+                type: 'bar',
+                data: { labels: top5.map(t => t.title?.length > 12 ? t.title.slice(0, 10) + ".." : t.title), datasets: [{ label: 'Unduhan', data: top5.map(t => t.downloads || 0), backgroundColor: '#7c3aed', borderRadius: 8 }] },
+                options: { responsive: true, plugins: { legend: { labels: { color: '#9aa3bf' } } }, scales: { y: { ticks: { color: '#9aa3bf' } }, x: { ticks: { color: '#9aa3bf' } } } }
+            });
+
+            // Total size & categories
+            const totalSize = apps.reduce((s, a) => s + (parseFloat(a.size) || 0), 0);
+            document.getElementById("totalSize").innerText = totalSize.toFixed(0) + " MB";
+            document.getElementById("totalCategories").innerText = catMap.size;
+        }
+    };
+
+    // ========== REALTIME LISTENER ==========
+    const setupRealtime = () => {
+        if (unsubscribeApps) unsubscribeApps();
+        unsubscribeApps = onSnapshot(collection(db, "apk_apps"), (snap) => {
+            allApps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            updateStatsAndCharts(allApps);
+            const keyword = document.getElementById("searchInput")?.value.toLowerCase() || "";
+            const filtered = allApps.filter(a => (a.title?.toLowerCase().includes(keyword) || a.version?.toLowerCase().includes(keyword) || (a.category || '').toLowerCase().includes(keyword)));
+            renderApps(filtered);
+        }, (err) => showToast("Koneksi error: " + err.message, true));
+    };
+
+    // ========== SITE CONFIG ==========
+    const loadSiteConfig = async () => {
+        try {
+            const snap = await getDoc(doc(db, "site_config", "header"));
+            if (snap.exists()) {
+                const d = snap.data();
+                document.getElementById("logoUrl").value = d.logoUrl || "";
+                document.getElementById("faviconUrl").value = d.faviconUrl || "";
+                document.getElementById("siteTitle").value = d.title || "ModHub APK";
+                document.getElementById("siteSubtitle").value = d.subtitle || "Koleksi Mod Terpercaya";
+                document.getElementById("accentColor").value = d.accentColor || "#7c3aed";
+            }
+        } catch (e) { showToast("Gagal load config", true); }
+    };
+
+    const saveSiteConfig = async () => {
+        const data = {
+            logoUrl: document.getElementById("logoUrl").value,
+            faviconUrl: document.getElementById("faviconUrl").value,
+            title: document.getElementById("siteTitle").value,
+            subtitle: document.getElementById("siteSubtitle").value,
+            accentColor: document.getElementById("accentColor").value
+        };
+        try {
+            await setDoc(doc(db, "site_config", "header"), data);
+            showToast("✅ Pengaturan disimpan");
+        } catch (e) { showToast("Gagal simpan", true); }
+    };
+
+    // ========== EVENT LISTENERS ==========
+    document.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+            document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+            if (btn.dataset.tab === "settings") loadSiteConfig();
+        });
+    });
+
+    document.getElementById("addAppBtn").onclick = () => { resetModal(); document.getElementById("appModal").style.display = "flex"; };
+    document.getElementById("closeModal").onclick = () => document.getElementById("appModal").style.display = "none";
+    document.getElementById("cancelModal").onclick = () => document.getElementById("appModal").style.display = "none";
+    document.getElementById("refreshBtn").onclick = () => { setupRealtime(); showToast("Data direfresh"); };
+    document.getElementById("saveConfigBtn").onclick = saveSiteConfig;
+    document.getElementById("resetConfigBtn").onclick = () => {
+        document.getElementById("logoUrl").value = "";
+        document.getElementById("faviconUrl").value = "";
+        document.getElementById("siteTitle").value = "ModHub APK";
+        document.getElementById("siteSubtitle").value = "Koleksi Mod Terpercaya";
+        document.getElementById("accentColor").value = "#7c3aed";
+    };
+    document.getElementById("searchInput").addEventListener("input", () => {
+        const kw = document.getElementById("searchInput").value.toLowerCase();
+        const filtered = allApps.filter(a => (a.title?.toLowerCase().includes(kw) || a.version?.toLowerCase().includes(kw)));
+        renderApps(filtered);
+    });
+
+    document.getElementById("appForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const data = {
+            title: document.getElementById("title").value.trim(),
+            version: document.getElementById("version").value.trim() || "1.0",
+            size: document.getElementById("size").value.trim() || "~",
+            category: document.getElementById("category").value,
+            downloads: parseInt(document.getElementById("downloads").value) || 0,
+            downloadUrl: document.getElementById("downloadUrl").value.trim(),
+            iconUrl: document.getElementById("iconUrl").value.trim() || "https://via.placeholder.com/112",
+            features: document.getElementById("features").value.trim(),
+            isVerified: document.getElementById("verified").checked,
+            isUpdated: document.getElementById("updated").checked,
+            updatedAt: new Date().toISOString()
+        };
+        if (!data.title) { showToast("Judul wajib diisi", true); return; }
+        const submitBtn = document.getElementById("submitBtn");
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<div class="spinner"></div>';
+        try {
+            const editId = document.getElementById("editId").value;
+            if (editId) await updateDoc(doc(db, "apk_apps", editId), data);
+            else await addDoc(collection(db, "apk_apps"), { ...data, createdAt: new Date().toISOString() });
+            showToast(editId ? "✅ Aplikasi diperbarui" : "✨ Aplikasi ditambahkan");
+            document.getElementById("appModal").style.display = "none";
+        } catch (err) { showToast(err.message, true); }
+        finally { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="fas fa-save"></i> Simpan'; }
+    });
+
+    window.onclick = (e) => { if (e.target === document.getElementById("appModal")) document.getElementById("appModal").style.display = "none"; };
+    
+    // Start
+    setupRealtime();
+    loadSiteConfig();
+</script>
+</body>
+</html>
